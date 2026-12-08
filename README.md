@@ -60,9 +60,10 @@ $ ialirt-data-access --url <url> ialirt-packet-query --time_utc_start <YYYY-MM-D
 ### Query / Search for archive CDF files
 
 Find all archive CDF files, optionally filtered by year, month, and day. All parameters are optional; version defaults to 1.
+Use `--source recorded` for the recorded (SSR) archive files; the default is `realtime`.
 
 ```bash
-$ ialirt-data-access --url <url> ialirt-archive-query [--year <year>] [--month <month>] [--day <day>] [--version <version>]
+$ ialirt-data-access --url <url> ialirt-archive-query [--source <realtime|recorded>] [--year <year>] [--month <month>] [--day <day>] [--version <version>]
 ```
 
 Or use `--since` to get all files on or after a given date (format: YYYYMMDD). Cannot be combined with `--year`, `--month`, or `--day`.
@@ -81,9 +82,13 @@ $ curl "https://ialirt.imap-mission.com/ialirt-archive-query?year=2024&month=05&
 $ curl "https://ialirt.imap-mission.com/ialirt-archive-query?since=20240521&version=1"
 ```
 
+```bash
+$ curl "https://ialirt.imap-mission.com/ialirt-archive-query?source=recorded&year=2026"
+```
+
 ### Download from S3
 
-Download a file and place it in the Downloads/<filetype> directory by default, or optionally specify another location using --downloads_dir. Valid filetype options include: logs, packets, archive.
+Download a file and place it in the Downloads/<filetype> directory by default, or optionally specify another location using --downloads_dir. Valid filetype options include: logs, packets, archive, recorded_archive, coverage, realtime.
 
 ```bash
 $ ialirt-data-access --url <url> ialirt-download --filetype <filetype> --filename <filename>
@@ -99,6 +104,16 @@ An equivalent curl command is shown.
 
 ```bash
 $ curl -L -O "https://ialirt.imap-mission.com/ialirt-download/archive/imap_ialirt_l1_realtime_<yyyymmdd>_v<NNN>.cdf"
+```
+
+Recorded (SSR) CDF files are in the recorded_archive directory.
+
+```bash
+$ ialirt-data-access --url https://ialirt.imap-mission.com ialirt-download --filetype recorded_archive --filename imap_ialirt_l1_recorded_<yyyymmdd>_v<NNN>.cdf
+```
+
+```bash
+$ curl -L -O "https://ialirt.imap-mission.com/ialirt-download/recorded_archive/imap_ialirt_l1_recorded_<yyyymmdd>_v<NNN>.cdf"
 ```
 
 ### Query the database
