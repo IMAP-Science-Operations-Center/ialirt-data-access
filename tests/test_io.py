@@ -200,6 +200,37 @@ def test_archive_query(mock_urlopen: unittest.mock.MagicMock):
     assert called_url == expected_url_encoded
 
 
+def test_archive_query_recorded(mock_urlopen: unittest.mock.MagicMock):
+    """Test that source is passed to the Archive Query API."""
+    filename = "imap_ialirt_l1_recorded_20261020_v001.cdf"
+    _set_mock_data(mock_urlopen, json.dumps([filename]).encode("utf-8"))
+
+    response = ialirt_data_access.archive_query(year="2026", source="recorded")
+    assert response == [filename]
+
+    urlopen_call = mock_urlopen.mock_calls[0].args[0]
+    expected_url_encoded = "https://ialirt.test.com/ialirt-archive-query?" + urlencode(
+        {"year": "2026", "version": "1", "source": "recorded"}
+    )
+    assert urlopen_call.full_url == expected_url_encoded
+
+
+def test_download_recorded_archive(
+    mock_urlopen: unittest.mock.MagicMock, tmp_path: Path
+):
+    """Test that recorded archive files download from the public route."""
+    filename = "imap_ialirt_l1_recorded_20261020_v001.cdf"
+    _set_mock_data(mock_urlopen, b"Mock file content")
+
+    ialirt_data_access.download(filename, "recorded_archive", downloads_dir=tmp_path)
+
+    urlopen_call = mock_urlopen.mock_calls[0].args[0]
+    expected_url = (
+        f"https://ialirt.test.com/ialirt-download/recorded_archive/{filename}"
+    )
+    assert urlopen_call.full_url == expected_url
+
+
 def test_archive_query_invalid_date_order(mock_urlopen: unittest.mock.MagicMock):
     """Test that archive_query raises ValueError for out-of-order date parts."""
     with pytest.raises(ValueError, match="Date parts must be specified in order"):

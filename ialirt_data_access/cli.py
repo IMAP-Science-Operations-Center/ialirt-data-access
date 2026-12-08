@@ -18,6 +18,9 @@ Usage:
     ialirt-data-access --url <url> ialirt-archive-query
     --since 20240521 --version 1
 
+    ialirt-data-access --url <url> ialirt-archive-query
+    --source recorded --year 2026
+
     ialirt-data-access --debug --url <url> ialirt-download
     --filename <filename> --downloads_dir <downloads_dir>
 
@@ -122,7 +125,7 @@ def _archive_query_parser(args: argparse.Namespace):
     Parameters
     ----------
     args : argparse.Namespace
-        Parsed arguments including year, month, day, version.
+        Parsed arguments including year, month, day, version, since, source.
 
     Returns
     -------
@@ -134,6 +137,7 @@ def _archive_query_parser(args: argparse.Namespace):
         "day": args.day,
         "version": args.version,
         "since": args.since,
+        "source": args.source,
     }
     # Remove any keys with None values.
     query_params = {k: v for k, v in query_params.items() if v is not None}
@@ -367,6 +371,13 @@ def main():  # noqa: PLR0915
         help="Return files on or after this date. Format: YYYYMMDD (e.g., 20240521). "
         "Cannot be combined with --year, --month, or --day.",
     )
+    archive_query_parser.add_argument(
+        "--source",
+        type=str,
+        choices=["realtime", "recorded"],
+        required=False,
+        help="realtime (default) or recorded (SSR) archive files.",
+    )
     archive_query_parser.set_defaults(func=_archive_query_parser)
 
     # Download command
@@ -380,9 +391,17 @@ def main():  # noqa: PLR0915
     download_parser.add_argument(
         "--filetype",
         type=str,
-        choices=["logs", "packets", "archive", "coverage", "realtime"],
+        choices=[
+            "logs",
+            "packets",
+            "archive",
+            "recorded_archive",
+            "coverage",
+            "realtime",
+        ],
         required=True,
-        help="Filetype: logs, packets, archive, coverage, or realtime.",
+        help="Filetype: logs, packets, archive, recorded_archive, coverage, "
+        "or realtime.",
     )
     download_parser.add_argument(
         "--downloads_dir",

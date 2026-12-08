@@ -260,13 +260,14 @@ def download(
     return destination
 
 
-def archive_query(
+def archive_query(  # noqa: PLR0913
     *,
     year: Optional[str] = None,
     month: Optional[str] = None,
     day: Optional[str] = None,
     version: Optional[str] = "1",
     since: Optional[str] = None,
+    source: Optional[str] = None,
 ) -> list[str]:
     """Query the I-ALiRT archive CDF files by date.
 
@@ -283,6 +284,8 @@ def archive_query(
     since : str, optional
         Return files on or after this date. Format: YYYYMMDD (e.g. '20240521').
         Cannot be combined with year, month, or day.
+    source : str, optional
+        'realtime' (default) or 'recorded' (SSR) archive files.
 
     Returns
     -------
@@ -312,6 +315,8 @@ def archive_query(
         query_params["day"] = day
     if version is not None:
         query_params["version"] = version
+    if source is not None:
+        query_params["source"] = source
 
     url = f"{ialirt_data_access.config['DATA_ACCESS_URL']}"
     url += f"/ialirt-archive-query?{urlencode(query_params)}"
